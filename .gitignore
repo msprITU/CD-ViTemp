@@ -1,0 +1,11 @@
+# prepared datasets and downloaded VOT frames
+/datasets/*/
+!/datasets/votlt2020/
+/VOT/
+
+# training outputs and downloaded model weights
+/output/
+/weights/**/*.pth
+
+__pycache__/
+*.egg-info/
