@@ -27,7 +27,7 @@ CD-ViTemp is evaluated on FSVOD-500 and FSYTV-40 under the N-way K-shot protocol
 https://github.com/user-attachments/assets/4f512775-365a-45fe-91f8-d00e4af6df36
 
 
-**Video 1:** CD-ViTemp detections on the *lesser panda* sequence of FSVOD-500. CD-ViTemp (yellow), ground truth (green), CD-ViTO (blue).
+**Video 1:** Detected BBs by CD-ViTemp on the *lesser panda* sequence of FSVOD-500. CD-ViTemp (yellow), ground truth (green), CD-ViTO (blue).
 
 ## 1-way 1-shot Performance on Long-term Video Sequences
 
@@ -41,7 +41,7 @@ https://github.com/user-attachments/assets/3eeca7f6-3bc5-4ccc-8970-bfe97abc930c
 
 
 
-**Video 2:** CD-ViTemp detections on the *car16* sequence of VOT-LT2020, on which it reaches 15.51 mAP and 44.92 AP<sub>50</sub>. The video is played at two thirds of the original speed, and the U-turn of the car (frames 230 to 430) at one third. CD-ViTemp (yellow), ground truth (green), CD-ViTO (blue).
+**Video 2:** CD-ViTemp detections on the *car16* sequence of VOT-LT2020. The target object (car) makes u-turn from frames 230 to 430. CD-ViTemp (yellow), ground truth (green), CD-ViTO (blue).
 
 
 
@@ -53,9 +53,9 @@ https://github.com/user-attachments/assets/4d78a1f2-2f37-47c9-8dae-a02d3f5796d0
 https://github.com/user-attachments/assets/677a1625-f8cb-4d33-82cb-2a72234c2ee6
 
 
-**Video 4:** CD-ViTemp detections on the *dog* sequence of VOT-LT2020, on which it reaches 20.67 mAP and 55.82 AP<sub>50</sub>. The video is played at two thirds of the original speed. CD-ViTemp (yellow), ground truth (green), CD-ViTO (blue), CD-BHRL-OTU (red).
+**Video 4:** CD-ViTemp detections on the *dog* sequence of VOT-LT2020. CD-ViTemp (yellow), ground truth (green), CD-ViTO (blue), CD-BHRL-OTU (red).
 
-### Robustness to object exits
+### Robustness to object exits and entrances
 
 The table below reports the 1-way 1-shot performance on a subset of VOT-LT2020 videos having target object exits and entrances. An exit is the target leaving the view and an entrance is its reappearance. #Frm is the length of the sequence, #NoObj is the number of frames in which the target object is absent and #Exits is the number of target object exits and entrances. Scores are computed by excluding the non-object frames, and Mean is the frame-weighted average. All methods are evaluated in the same experimental setup.
 
@@ -79,18 +79,18 @@ The table below reports the 1-way 1-shot performance on a subset of VOT-LT2020 v
 https://github.com/user-attachments/assets/9f69e7fc-9256-4e95-84ed-26dfa3cd8100
 
 
-**Video 5:** CD-ViTemp and CD-ViTO on frames 2600 to 3000 of the *volkswagen* sequence of VOT-LT2020. The target leaves the view at frame 2715 and returns at frame 2850. Frames in which the target is absent are not evaluated, so no boxes are drawn on them. Over the whole sequence, CD-ViTemp reaches 32.79 AP<sub>50</sub> and CD-ViTO 12.74. The video is played at one third of the original speed. CD-ViTemp (yellow), ground truth (green), CD-ViTO (blue).
+**Video 5:** CD-ViTemp and CD-ViTO on frames 2600 to 3000 of the *volkswagen* sequence of VOT-LT2020. The target exits at frame 2715 and enters at frame 2850. CD-ViTemp (yellow), ground truth (green), CD-ViTO (blue).
 
 
 
 https://github.com/user-attachments/assets/ab331873-d3bb-4ac9-b275-48d9e01c170f
 
 
-**Video 6:** CD-ViTemp and CD-BHRL-OTU on the *boat* sequence of VOT-LT2020. The target leaves the view at frame 3064 and returns at frame 3673 from a different viewpoint. The frames in between are skipped in the video. Over the whole sequence, CD-ViTemp reaches 78.09 AP<sub>50</sub> and CD-BHRL-OTU 60.70. The video is played at one third of the original speed. CD-ViTemp (yellow), ground truth (green), CD-BHRL-OTU (red).
+**Video 6:** CD-ViTemp and CD-BHRL-OTU on the *boat* sequence of VOT-LT2020. The target exitsat frame 3064 and enters at frame 3673 from a different viewpoint. CD-ViTemp (yellow), ground truth (green), CD-BHRL-OTU (red).
 
 ## Code
 
-The code is used in three steps: the environment is installed once, a dataset is prepared, and CD-ViTemp is fine-tuned and evaluated on that dataset. All commands are run from the repository folder.
+The code is used in three steps: the environment is installed once, a dataset is prepared, and CD-ViTemp is fine-tuned and evaluated on that dataset.
 
 ### Setup
 
@@ -112,23 +112,23 @@ conda activate cdvitemp
 | xFormers | 0.0.21, built from source |
 | OpenCV | opencv-python-headless 4.7.0.72 |
 
-### 1-way 1-shot experiments
+### 1-way 1-shot evaluation
 
-The 1-way 1-shot experiments use the 50 long-term sequences of [VOT-LT2020](https://www.votchallenge.net/vot2020/dataset.html). In each sequence, the first frame is the only support image (1-shot), and the detector is tested on all the remaining frames.
+The 1-way 1-shot experiments use the 50 long-term sequences of [VOT-LT2020](https://www.votchallenge.net/vot2020/dataset.html). In each sequence, the first frame is the support image (1-shot), and the detector is tested on all the remaining frames.
 
-#### Data
+#### Data preparation
 
 `tools/prepare_votlt2020.py` prepares the 50 sequences in three steps:
 
 1. It downloads the annotation files of all sequences (COCO format) from [Google Drive](https://drive.google.com/drive/folders/1xHhZIGbFfx8LDHHus2ZiL7J8FGFl3169).
 2. It downloads the frames of each sequence from the VOT server (about 18 GB in total). The download links are listed in `datasets/votlt2020/videos.txt`.
 3. It places the first frame of each sequence in `train/` as the support image and the remaining frames in `test/`.
-
+4. 
 ```
 python tools/prepare_votlt2020.py
 ```
 
-When the script finishes, each sequence has the following folder:
+When the script finishes, each sequence is organised as follows:
 
 ```
 datasets/<sequence>/
@@ -140,52 +140,52 @@ datasets/<sequence>/
         test.json           annotations of the remaining frames
 ```
 
-#### Run
-
-`main_results.sh` runs the whole experiment when it is called with `--dataset VOT`:
-
-1. It downloads the COCO base-trained model of DE-ViT [[2]](#references) (two files, 1.3 GB) from [Google Drive](https://drive.google.com/drive/folders/1m-o6w0yysk1KGLezh4AKrvrkonEAEk1U) into `weights/`.
-2. For each of the 50 sequences, it fine-tunes CD-ViTemp on the support frame for 100 iterations.
-3. It tests the fine-tuned model on the remaining frames of the sequence and reports mAP, AP<sub>50</sub> and AP<sub>75</sub>.
+#### Testing
 
 ```
 bash main_results.sh --dataset VOT
 ```
 
+1. It downloads the COCO base-trained model of DE-ViT [[2]](#references) (two files, 1.3 GB) from [Google Drive](https://drive.google.com/drive/folders/1m-o6w0yysk1KGLezh4AKrvrkonEAEk1U) into `weights/`.
+2. For each of the 50 sequences, it fine-tunes CD-ViTemp on the support frame for 100 iterations.
+3. It tests the fine-tuned model on the remaining frames of the sequence and reports mAP, AP<sub>50</sub> and AP<sub>75</sub>.
+
 The log and the detections of each sequence are saved in `output/vitl/<sequence>_1shot/`.
 
-The class prototypes of the 50 sequences are provided in `prototypes_init/`. To compute the prototypes of another dataset from its support images, add its name to the list in `build_prototypes.sh` and run `bash build_prototypes.sh`.
+The class prototypes of the 50 sequences are provided in `prototypes_init/`. 
 
-### N-way K-shot experiments
+To compute the prototypes of another dataset from its support images, add its name to the list in `build_prototypes.sh` and run `bash build_prototypes.sh`.
 
-The N-way K-shot experiments use the test splits of FSVOD-500 [[4]](#references) and FSYTV-40 [[4]](#references), which contain 100 and 10 novel classes. The videos of each class are divided into two groups, A and B. In part 1, K support annotations per class are taken from group A and the detector is tested on group B. In part 2, the two groups are exchanged. Every video is therefore tested exactly once, and the detections of the two parts are evaluated together.
+### N-way K-shot evaluation
 
-#### Data
+The N-way K-shot experiments use the test splits of FSVOD-500 [[4]](#references) and FSYTV-40 [[4]](#references), which contain 100 and 10 novel classes, respectively. The videos of each class are divided into two groups, A and B. First, K support annotations per class are taken from group A and the detector is tested on group B. Then, the two groups are exchanged. Every video is therefore tested exactly once, and the detections of the two parts are evaluated together.
 
-`tools/prepare_nway.py` prepares one dataset in two steps:
-
-1. It downloads the annotation files of the split used in the paper (1-shot and 5-shot) from Google Drive ([FSVOD-500](https://drive.google.com/drive/folders/1S-YntNWIdkUil7zM0s1NDK4jwsnxl4pe), [FSYTV-40](https://drive.google.com/drive/folders/1CWiMdE0juFlAbk9qoTrgi1PYkRXNJm_P)).
-2. It collects the support and test images listed in these files. For FSVOD-500, it downloads the frames (about 11 GB) from the [Google Drive folder of the dataset](https://drive.google.com/drive/folders/1DDQ81A8yVj7D8vLUS01657ATr2sK1zgC). The frames of FSYTV-40 come from YouTube-VIS and have to be downloaded beforehand; `--image-root` is the folder that holds one folder of frames per video.
+#### Data preparation
 
 ```
 python tools/prepare_nway.py --dataset FSVOD500
 python tools/prepare_nway.py --dataset FSYTV40 --image-root FSYTV-40
 ```
 
-#### Run
+`tools/prepare_nway.py` prepares dataset:
 
-`main_results.sh` runs the experiment for one dataset and one value of K, where K is the number of support instances per class. The dataset and K are given with `--dataset` and `--shot`. The script uses the same base-trained model as the 1-way 1-shot experiments and performs three steps for each of the two parts:
+1. It downloads the annotation files of the split used in the paper (1-shot and 5-shot) from Google Drive ([FSVOD-500](https://drive.google.com/drive/folders/1S-YntNWIdkUil7zM0s1NDK4jwsnxl4pe), [FSYTV-40](https://drive.google.com/drive/folders/1CWiMdE0juFlAbk9qoTrgi1PYkRXNJm_P)).
+2. It collects the support and test images listed in these files. For FSVOD-500, it downloads the frames (about 11 GB) from the [Google Drive folder of the dataset](https://drive.google.com/drive/folders/1DDQ81A8yVj7D8vLUS01657ATr2sK1zgC). The frames of FSYTV-40 come from YouTube-VIS and have to be downloaded beforehand; `--image-root` is the folder that holds one folder of frames per video.
+
+#### Testing
+
+```
+bash main_results.sh --dataset FSVOD500 --shot 5
+bash main_results.sh --dataset FSYTV40 --shot 5
+```
+
+`main_results.sh` runs the experiment for one of these datasets and one value of K, where K is the number of support instances per class. The dataset and K are given with `--dataset` and `--shot`. The script uses the same base-trained model as the 1-way 1-shot experiments and performs three steps for each of the two parts:
 
 1. It builds the class prototypes from the K support annotations of every class.
 2. It fine-tunes CD-ViTemp on the support images (1000 iterations for FSVOD-500, 400 for FSYTV-40).
 3. It tests the fine-tuned model video by video.
 
 Finally, the script reports mAP, AP<sub>50</sub> and AP<sub>75</sub> over all videos of the two parts.
-
-```
-bash main_results.sh --dataset FSVOD500 --shot 5
-bash main_results.sh --dataset FSYTV40 --shot 5
-```
 
 Use `--shot 1` for the 1-shot setting. The logs and the detections are saved in `output/vitl/`.
 
